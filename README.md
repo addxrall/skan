@@ -3,6 +3,15 @@
 A replacement for Brother's scanning app: a single Go binary with a browser UI.
 It talks to the scanner directly over **eSCL (AirScan)**, so no Brother drivers are needed.
 
+![Scanned pages ready to save](docs/document.jpg)
+
+<details>
+<summary>Start screen</summary>
+
+![Start screen](docs/start.jpg)
+
+</details>
+
 ## Download
 
 Builds for Windows, macOS and Linux are attached to each [GitHub release](../../releases).
