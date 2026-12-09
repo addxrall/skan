@@ -1,0 +1,6 @@
+/skan
+/skan.exe
+/fakescanner
+/skan.json
+*.pdf
+.DS_Store

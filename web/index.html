@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skan</title>
+<link rel="stylesheet" href="style.css">
+<script>
+  try { const t = localStorage.getItem("skan.theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+</script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><i data-icon="scan-line"></i><span>Skan</span></div>
+  <div class="grow"></div>
+  <span id="lblScanner" class="muted sm">Skaner</span>
+  <label class="select" id="scannerWrap">
+    <i data-icon="printer"></i>
+    <select id="scanner" aria-labelledby="lblScanner"></select>
+  </label>
+  <span id="scannerName" class="scanner-name" hidden></span>
+  <span id="badge" class="badge"></span>
+  <button id="themeBtn" class="btn ghost icon" title="Ciemny motyw" aria-label="Przełącz motyw"><i data-icon="moon"></i></button>
+  <button id="settingsBtn" class="btn ghost icon" title="Ustawienia" aria-label="Ustawienia"><i data-icon="settings"></i></button>
+</header>
+
+<main id="start" class="start">
+  <section class="start-col">
+    <div class="start-head">
+      <h1>Włóż kartki i kliknij Skanuj</h1>
+    </div>
+    <div class="card start-card">
+      <div class="start-row">
+        <div class="start-ill" data-feeder-ill></div>
+      </div>
+      <div id="startStatus" class="statusline" role="status" aria-live="polite"></div>
+      <fieldset class="choice" id="qualityCards">
+        <legend>Jakość</legend>
+        <button type="button" data-v="doc" role="radio"><i data-icon="file-text"></i><b>Dokument</b></button>
+        <button type="button" data-v="color" role="radio"><i data-icon="palette"></i><b>Kolor</b></button>
+        <button type="button" data-v="photo" role="radio"><i data-icon="image"></i><b>Zdjęcie</b></button>
+      </fieldset>
+      <div class="srcrow">
+        <span id="lblSrc" class="muted sm">Źródło</span>
+        <label class="select"><select data-source aria-labelledby="lblSrc"></select></label>
+      </div>
+      <label class="switch" data-duplex hidden><input type="checkbox" data-duplex-input><span class="track"></span>Obie strony kartki</label>
+      <div class="scanwrap">
+        <button class="btn primary xl" data-scan><i data-icon="scan-line"></i><span>Skanuj</span></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main id="workspace" class="workspace" hidden>
+  <aside class="side" aria-label="Skaner">
+    <section class="card pad feeder-card">
+      <div class="row between">
+        <span class="eyebrow">Podajnik</span>
+        <span id="feederBadge" class="badge"></span>
+      </div>
+      <div data-feeder-ill></div>
+      <div role="status" aria-live="polite" class="feeder-text">
+        <p id="fTitle" class="ftitle"></p>
+        <p id="fBody" class="muted sm"></p>
+      </div>
+      <div id="fActions" class="row wrap"></div>
+    </section>
+
+    <section class="card pad side-controls">
+      <div class="grid2">
+        <label class="field"><span class="muted sm">Jakość</span>
+          <span class="select"><select id="qualitySelect"></select></span></label>
+        <label class="field"><span class="muted sm">Źródło</span>
+          <span class="select"><select data-source></select></span></label>
+      </div>
+      <label class="switch" data-duplex hidden><input type="checkbox" data-duplex-input><span class="track"></span>Obie strony kartki</label>
+      <div id="progress" class="progress" hidden>
+        <div class="row between sm"><span id="progThis"></span><span id="progTotal" class="muted"></span></div>
+        <div class="bar" role="progressbar" aria-label="Skanowanie trwa"><span></span></div>
+      </div>
+      <div class="scanwrap">
+        <button class="btn xl" data-scan><i data-icon="scan-line"></i><span>Skanuj kolejne strony</span></button>
+        <button id="stopBtn" class="btn xl" hidden><i data-icon="circle-pause"></i><span>Zatrzymaj</span></button>
+      </div>
+    </section>
+  </aside>
+
+  <section id="doc" class="card doc" aria-label="Dokument">
+    <div class="doc-head">
+      <h1>Dokument</h1>
+      <span id="docCount" class="badge"></span>
+      <div class="grow"></div>
+    </div>
+    <div class="doc-body">
+      <div id="callout" class="callout" hidden>
+        <div class="callout-head"><i data-icon="triangle-alert"></i><b>Do sprawdzenia</b><span id="calloutCount" class="badge warning"></span></div>
+        <ul id="calloutList"></ul>
+      </div>
+      <div id="pages" class="pages"></div>
+    </div>
+    <div class="savebar">
+      <label class="field name">
+        <span class="sm">Nazwa pliku</span>
+        <span class="input"><input id="name" autocomplete="off" spellcheck="false"></span>
+        <span id="nameHint" class="xs"></span>
+      </label>
+      <div class="grow"></div>
+      <div class="row savebtns">
+        <button id="clearBtn" class="btn ghost lg"><i data-icon="x"></i>Wyczyść</button>
+        <button id="saveBtn" class="btn primary lg"><i data-icon="download"></i><span id="saveLabel">Zapisz PDF</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="saved" class="card saved" aria-label="Zapisano" hidden>
+    <div class="saved-icon"><i data-icon="check"></i></div>
+    <h1 role="status" tabindex="-1" id="savedTitle">Zapisano PDF</h1>
+    <p id="savedFile" class="saved-file"></p>
+    <p id="savedMeta" class="muted"></p>
+    <p id="savedNote" class="muted sm" hidden></p>
+    <div class="row center wrap">
+      <button class="btn primary lg" data-reveal><i data-icon="folder-open"></i>Otwórz folder</button>
+      <button id="newDocBtn" class="btn lg"><i data-icon="file-plus"></i>Nowy dokument</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="preview" class="dialog preview" aria-labelledby="pvTitle">
+  <div class="dialog-head">
+    <h2 id="pvTitle"></h2>
+    <button class="btn ghost icon" data-close aria-label="Zamknij"><i data-icon="x"></i></button>
+  </div>
+  <div class="pv-body">
+    <button id="pvPrev" class="btn icon lg" title="Poprzednia strona" aria-label="Poprzednia strona"><i data-icon="chevron-left"></i></button>
+    <div class="pv-img"><img id="pvImg" alt=""></div>
+    <button id="pvNext" class="btn icon lg" title="Następna strona" aria-label="Następna strona"><i data-icon="chevron-right"></i></button>
+  </div>
+  <div class="row center wrap">
+    <button class="btn" data-pv="270"><i data-icon="rotate-ccw"></i>Obróć w lewo</button>
+    <button class="btn" data-pv="90"><i data-icon="rotate-cw"></i>Obróć w prawo</button>
+    <button class="btn" data-pv="del"><i data-icon="trash-2"></i>Usuń stronę</button>
+  </div>
+</dialog>
+
+<dialog id="settings" class="dialog settings" aria-labelledby="stTitle">
+  <div class="dialog-head">
+    <h2 id="stTitle">Ustawienia</h2>
+    <button class="btn ghost icon" data-close aria-label="Zamknij"><i data-icon="x"></i></button>
+  </div>
+  <div class="st-section">
+    <span class="eyebrow">Skanery</span>
+    <div id="stScanners" class="st-list"></div>
+    <div class="row between"><span></span><button id="rediscover" class="btn sm">Szukaj ponownie</button></div>
+  </div>
+  <div class="st-section">
+    <span class="eyebrow" id="lblAdd">Dodaj skaner po adresie IP</span>
+    <div class="row">
+      <span class="input grow"><input id="addAddr" placeholder="np. 192.168.0.59" inputmode="decimal" aria-labelledby="lblAdd"></span>
+      <button id="addBtn" class="btn lg"><i data-icon="plus"></i>Dodaj</button>
+    </div>
+  </div>
+  <div class="st-section">
+    <span class="eyebrow" id="lblFolder">Folder zapisu</span>
+    <div class="row">
+      <span class="input grow"><i data-icon="folder-open"></i><input id="folderInput" spellcheck="false" aria-labelledby="lblFolder"></span>
+      <button id="pickFolder" class="btn lg" hidden>Zmień…</button>
+      <button class="btn lg" data-reveal>Otwórz</button>
+    </div>
+  </div>
+  <div class="st-section row between wrap">
+    <label class="row"><span class="sm">Wygląd</span>
+      <span class="select"><select id="themeSelect">
+        <option value="system">Jak w systemie</option><option value="light">Jasny</option><option value="dark">Ciemny</option>
+      </select></span></label>
+    <label class="switch"><input type="checkbox" id="blankToggle"><span class="track"></span>Oznaczaj puste strony</label>
+  </div>
+  <div class="row end"><button class="btn primary lg" data-close>Gotowe</button></div>
+</dialog>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
