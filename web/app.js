@@ -256,6 +256,7 @@ function renderStatus() {
   }
 }
 
+let rediscoverTimer;
 async function loadScanners(discover = false) {
   if (discover) { state.discovering = true; renderStatus(); }
   try {
@@ -263,7 +264,10 @@ async function loadScanners(discover = false) {
     state.scanners = data.scanners || [];
     state.discovering = !!data.discovering;
     renderScanners();
+    clearTimeout(rediscoverTimer);
     if (data.discovering) setTimeout(() => loadScanners(false), 1500);
+    // Nothing found yet (e.g. macOS Local Network permission still pending): keep looking.
+    else if (!state.scanners.length) rediscoverTimer = setTimeout(() => loadScanners(true), 5000);
   } catch (e) {
     state.discovering = false;
     toast(e.message, { error: true });

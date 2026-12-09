@@ -33,7 +33,9 @@ func Find(timeout time.Duration) ([]Scanner, error) {
 
 	group := &net.UDPAddr{IP: net.IPv4(224, 0, 0, 251), Port: 5353}
 	q := buildQuery(services)
-	conn.WriteToUDP(q, group)
+	if _, err := conn.WriteToUDP(q, group); err != nil {
+		return nil, fmt.Errorf("send mDNS query (on macOS check Local Network permission): %w", err)
+	}
 	go func() {
 		time.Sleep(300 * time.Millisecond)
 		conn.WriteToUDP(q, group)
