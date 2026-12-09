@@ -4,3 +4,6 @@
 /skan.json
 *.pdf
 .DS_Store
+/build/
+/dist/
+*.syso

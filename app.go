@@ -11,10 +11,8 @@ import (
 	"log"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -228,7 +226,7 @@ func (a *App) handleState(w http.ResponseWriter, r *http.Request) {
 	defer a.mu.Unlock()
 	pages := make([]*storedPage, len(a.pages))
 	copy(pages, a.pages)
-	writeJSON(w, 200, map[string]any{"scan": a.scan, "pages": pages, "outputDir": a.cfg.OutputDir, "canPickFolder": runtime.GOOS == "darwin"})
+	writeJSON(w, 200, map[string]any{"scan": a.scan, "pages": pages, "outputDir": a.cfg.OutputDir, "canPickFolder": folderPickerAvailable()})
 }
 
 func (a *App) handleScan(w http.ResponseWriter, r *http.Request) {
@@ -618,7 +616,7 @@ func (a *App) handleReveal(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 500, err)
 		return
 	}
-	go openBrowser(dir)
+	go openFolder(dir)
 	writeJSON(w, 200, map[string]string{"dir": dir})
 }
 
@@ -663,27 +661,22 @@ func (a *App) handleSetFolder(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) handlePickFolder(w http.ResponseWriter, r *http.Request) {
-	if runtime.GOOS != "darwin" {
-		writeErr(w, 501, errors.New("wpisz ścieżkę folderu ręcznie"))
-		return
-	}
 	a.mu.Lock()
 	cur := a.cfg.OutputDir
 	a.mu.Unlock()
 	if _, err := os.Stat(cur); err != nil {
 		cur, _ = os.UserHomeDir()
 	}
-	out, err := exec.CommandContext(r.Context(), "osascript",
-		"-e", "on run argv",
-		"-e", `set f to choose folder with prompt "Gdzie zapisywać skany?" default location (POSIX file (item 1 of argv))`,
-		"-e", "return POSIX path of f",
-		"-e", "end run",
-		cur).Output()
+	picked, err := pickFolder(r.Context(), cur)
 	if err != nil {
+		writeErr(w, 501, err)
+		return
+	}
+	if picked == "" {
 		writeJSON(w, 200, map[string]any{"cancelled": true})
 		return
 	}
-	dir, err := a.setFolder(strings.TrimRight(strings.TrimSpace(string(out)), "/"))
+	dir, err := a.setFolder(picked)
 	if err != nil {
 		writeErr(w, 400, err)
 		return

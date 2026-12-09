@@ -3,17 +3,38 @@
 A replacement for Brother's scanning app: a single Go binary with a browser UI.
 It talks to the scanner directly over **eSCL (AirScan)**, so no Brother drivers are needed.
 
-## Running
+## Download
+
+Builds for Windows, macOS and Linux are attached to each [GitHub release](../../releases).
+
+- **Windows:** download `Skan.exe` and double-click it. The first time, SmartScreen may say
+  "Windows protected your PC" (the exe is not code-signed): choose *More info* → *Run anyway*.
+  The firewall may ask once about network access, which scanner discovery needs.
+- **macOS:** unzip `Skan-macos.zip` and move `Skan.app` to Applications. The app is not notarized,
+  so the first time right-click it and choose *Open* (or allow it in System Settings → Privacy & Security).
+- **Linux:** unpack `skan-linux-amd64.tar.gz` and run `./skan`.
+
+Skan opens in its own window (Edge or Chrome in app mode, falling back to the default browser)
+and quits when that window is closed.
+
+## Running from the command line
 
 ```
-skan                              # discovers scanners, opens http://127.0.0.1:8080
+skan                              # discovers scanners, opens the app window
 skan -scanner 192.168.0.59        # add a scanner by IP if discovery misses it
-skan -addr 0.0.0.0:8080           # allow other computers on the network
+skan -addr 0.0.0.0:47380 -open=false   # serve other computers on the network
 ```
 
-Flags: `-addr`, `-scanner`, `-config` (default `skan.json`), `-open=false` (don't open the browser).
+Flags: `-addr` (default `127.0.0.1:47380`), `-scanner`, `-config`, `-open=false` (no window, keep running).
+Settings live in `skan.json` in the user config folder (`%AppData%\Skan`, `~/Library/Application Support/Skan`, `~/.config/Skan`).
 
-PDFs go to `~/Skany` by default. The folder can be changed in Settings (stored as `outputDir` in `skan.json`).
+PDFs go to `~/Skany` by default; the folder can be changed in Settings.
+
+## Releasing
+
+Push a tag such as `v1.0.0`. The `release` workflow runs the tests, embeds the icon and version into
+`Skan.exe` (`winres/`), builds a universal `Skan.app` (`packaging/Info.plist`) and a Linux binary,
+and attaches them to a GitHub release.
 
 ## Features
 
@@ -44,7 +65,7 @@ or the firmware updated.
 
 ```
 go run ./cmd/fakescanner -sheets 3     # fake Brother on 127.0.0.1:9090
-go run . -scanner 127.0.0.1:9090
+go run . -scanner 127.0.0.1:9090 -config /tmp/skan-dev.json
 go test ./...
 ```
 No external dependencies, Go 1.22+.

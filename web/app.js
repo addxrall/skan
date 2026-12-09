@@ -1057,6 +1057,8 @@ function init() {
   renderThemeBtn();
 
   document.addEventListener("keydown", onKey);
+  addEventListener("beforeunload", (e) => { if (visiblePages().length) e.preventDefault(); });
+  addEventListener("pagehide", () => navigator.sendBeacon("/api/bye"));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) pollFeeder(); });
   setInterval(() => { if (state.feederFailSince) renderStatus(); }, 5000);
 

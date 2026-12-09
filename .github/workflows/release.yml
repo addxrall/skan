@@ -1,0 +1,77 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+      - name: Windows resources (icon, version)
+        run: |
+          go install github.com/tc-hib/go-winres@v0.3.3
+          go-winres make --in winres/winres.json --arch amd64 --product-version git-tag --file-version git-tag
+      - name: Build
+        run: |
+          mkdir -p dist
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui" -o dist/Skan.exe .
+          GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o build/skan .
+          tar -czf dist/skan-linux-amd64.tar.gz -C build skan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-linux
+          path: dist/*
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build Skan.app
+        run: |
+          GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o build/skan-arm64 .
+          GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o build/skan-amd64 .
+          APP=build/Skan.app
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          lipo -create -output "$APP/Contents/MacOS/skan" build/skan-arm64 build/skan-amd64
+          sed "s/__VERSION__/${GITHUB_REF_NAME#v}/" packaging/Info.plist > "$APP/Contents/Info.plist"
+          ICONSET=build/Skan.iconset
+          mkdir -p "$ICONSET"
+          for s in 16 32 128 256; do
+            sips -z $s $s winres/icon.png --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
+          done
+          for s in 16 32 128; do
+            d=$((s * 2))
+            sips -z $d $d winres/icon.png --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
+          done
+          iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/Skan.icns"
+          mkdir -p dist
+          ditto -c -k --keepParent "$APP" dist/Skan-macos.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*
+
+  release:
+    needs: [windows-linux, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
