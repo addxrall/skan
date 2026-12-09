@@ -16,8 +16,8 @@ It talks to the scanner directly over **eSCL (AirScan)**, so no Brother drivers 
 
 Builds for Windows, macOS and Linux are attached to each [GitHub release](../../releases).
 
-- **Windows:** download `Skan.exe` and double-click it. The first time, SmartScreen may say
-  "Windows protected your PC" (the exe is not code-signed): choose *More info* → *Run anyway*.
+- **Windows:** download `Skan-windows.zip`, extract it and double-click `Skan.exe`. The first time,
+  SmartScreen may say "Windows protected your PC" (the exe is not code-signed): choose *More info* → *Run anyway*.
   The firewall may ask once about network access, which scanner discovery needs.
 - **macOS:** unzip `Skan-macos.zip` and move `Skan.app` to Applications. The app is not notarized,
   so the first time right-click it and choose *Open* (or allow it in System Settings → Privacy & Security).
