@@ -19,8 +19,9 @@ Builds for Windows, macOS and Linux are attached to each [GitHub release](../../
 - **Windows:** download `Skan-windows.zip`, extract it and double-click `Skan.exe`. The first time,
   SmartScreen may say "Windows protected your PC" (the exe is not code-signed): choose *More info* → *Run anyway*.
   The firewall may ask once about network access, which scanner discovery needs.
-- **macOS:** unzip `Skan-macos.zip` and move `Skan.app` to Applications. The app is not notarized,
-  so the first time right-click it and choose *Open* (or allow it in System Settings → Privacy & Security).
+- **macOS:** unzip `Skan-macos.zip` and move `Skan.app` to Applications. The app is not notarized, so the
+  first launch is blocked: open System Settings → Privacy & Security, scroll down and click *Open Anyway*.
+  Alternatively run `xattr -dr com.apple.quarantine /Applications/Skan.app` once.
 - **Linux:** unpack `skan-linux-amd64.tar.gz` and run `./skan`.
 
 Skan opens in its own window (Edge or Chrome in app mode, falling back to the default browser)
