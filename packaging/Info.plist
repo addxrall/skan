@@ -12,5 +12,11 @@
   <key>CFBundleVersion</key><string>__VERSION__</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>LSUIElement</key><true/>
+  <key>NSLocalNetworkUsageDescription</key><string>Skan looks for scanners on your local network.</string>
+  <key>NSBonjourServices</key>
+  <array>
+    <string>_uscan._tcp</string>
+    <string>_uscans._tcp</string>
+  </array>
 </dict>
 </plist>
