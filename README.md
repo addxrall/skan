@@ -81,3 +81,7 @@ go test ./...
 No external dependencies, Go 1.22+.
 
 Layout: `escl/` protocol client, `discovery/` mDNS, `pdf/` PDF writer, `app.go` HTTP API, `web/` UI (embedded in the binary).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
